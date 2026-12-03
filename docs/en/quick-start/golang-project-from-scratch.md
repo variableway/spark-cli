@@ -105,7 +105,7 @@ mycli/
 ├── main.go            # Entry point: just calls cmd.Execute(), no business logic
 ├── cmd/               # "Command layer": one package per command group
 │   ├── root.go        #   Root command, global flags, config bootstrap
-│   └── magic/         #   Subcommand group (spark has git/ repo/ magic/ script/ docs/)
+│   └── magic/         #   Subcommand group (spark has git/ hub/ magic/ script/ docs/)
 │       └── flush_dns.go
 ├── internal/          # "Business layer": the real work; compiler forbids external imports
 │   ├── config/        #   Config loading

@@ -10,7 +10,6 @@ import (
 )
 
 var docsDirs = []string{
-	"analysis",
 	"features",
 	"quick-start",
 	"spec",
@@ -28,7 +27,7 @@ var docsInitCmd = &cobra.Command{
 	Short: "Create docs folder structure",
 	Long: `Create the standard docs folder structure:
 
-  analysis/, features/, index.md, quick-start/,
+  index.md, quick-start/,
   README.md, spec/, tips/, usage/
 
 Skips files and directories that already exist.`,

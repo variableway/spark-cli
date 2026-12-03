@@ -41,6 +41,8 @@ spark git scan ~/workspace                    # Scan repos and persist to SQLite
 spark magic pip use tsinghua                  # Python → Tsinghua mirror
 spark magic go use goproxy                    # Go → goproxy.cn
 spark magic node use taobao                   # Node → Taobao mirror
+spark magic store set /path/to/infra          # node/pnpm/bun/uv/go/rust data → infra
+spark magic store status                      # Show effective paths
 spark magic clean                             # Clean node_modules and .venv
 ```
 

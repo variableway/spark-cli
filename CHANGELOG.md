@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- `spark magic store`：将 node/pnpm/bun/python(uv)/golang/rust 的大体积数据目录统一到指定根目录（云盘/NAS）
+  - `set <root>`：创建布局、写 `env.sh`、配置 pnpm storeDir / npm cache / GOMODCACHE、软链 cargo registry 与 rustup toolchains、注入 shell rc、记录 `toolchain_root`
+  - `status` / `env` / `unset`
+  - 刻意保留本地：`GOCACHE`、`GOTMPDIR`、`~/.cargo/bin`、项目工作区
+  - 标志：`--venv`、`--no-rc`、`--skip-tools`、`--dry-run`
+
+## Older
+
 All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),

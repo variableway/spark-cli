@@ -101,7 +101,7 @@ mycli/
 ├── main.go            # 入口：只调 cmd.Execute()，不写业务
 ├── cmd/               # 「命令层」：每个命令组一个包
 │   ├── root.go        #   根命令、全局 flag、配置初始化
-│   └── magic/         #   子命令组（spark 有 git/ repo/ magic/ script/ docs/）
+│   └── magic/         #   子命令组（spark 有 git/ hub/ magic/ script/ docs/）
 │       └── flush_dns.go
 ├── internal/          # 「业务层」：真正干活的代码，编译器禁止外部 import
 │   ├── config/        #   配置加载

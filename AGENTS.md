@@ -56,6 +56,7 @@ spark-cli/
 │   │   ├── clean.go         # spark magic clean（-m node|python）
 │   │   ├── copy_config.go   # spark magic copy-config（部署 nvim/ghostty 模板）
 │   │   ├── flush_dns.go     # spark magic flush-dns
+│   │   ├── store.go         # spark magic store（统一 toolchain 数据根目录）
 │   │   ├── pip.go           # spark magic pip {list,use,current}
 │   │   ├── go.go            # spark magic go {list,use,current}
 │   │   └── node.go          # spark magic node {list,use,current}
@@ -577,6 +578,9 @@ spark script run <script-name> [args...]
 spark magic clean                  # 清理 node_modules 和 .venv
 spark magic copy-config            # 部署内置 nvim + ghostty 模板
 spark magic flush-dns              # 刷新 DNS（macOS/Windows/Linux）
+spark magic store set <root>       # node/pnpm/bun/uv/go/rust 数据目录统一到 root
+spark magic store status           # 查看生效路径
+spark magic store env | unset      # 打印 env / 移除 shell rc 注入
 spark magic pip {list,use,current}
 spark magic go {list,use,current}
 spark magic node {list,use,current}

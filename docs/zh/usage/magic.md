@@ -1,6 +1,6 @@
 # spark magic — 系统工具
 
-系统级实用工具：DNS 刷新、目录清理、dotfiles 部署、镜像源切换。
+系统级实用工具：DNS 刷新、目录清理、dotfiles 部署、镜像源切换、**toolchain 统一目录（store）**。
 
 ## 命令速查
 
@@ -9,23 +9,52 @@ spark magic flush-dns                         # 刷新 DNS 缓存
 spark magic clean [-m node|python]            # 清理 node_modules、package-lock.json 和 .venv
 spark magic copy-config [<user@host:path>]    # 部署内置 nvim + ghostty 模板
 
+# 统一 node/pnpm/bun/uv/go/rust 数据目录到一个根
+spark magic store set <root>                  # 建布局 + 应用配置 + 写 shell env
+spark magic store status                      # 查看当前生效路径
+spark magic store env                         # 打印受管 export
+spark magic store unset                       # 去掉 shell rc 注入块
+
 # 镜像源切换（pip / go / node 通用子命令）
-spark magic <pip|go|node> list                # 列出可用镜像
-spark magic <pip|go|node> use <name>          # 切换镜像源
-spark magic <pip|go|node> current             # 查看当前配置
+spark magic <pip|go|node> list
+spark magic <pip|go|node> use <name>
+spark magic <pip|go|node> current
 ```
+
+---
+
+## spark magic store
+
+把大体积工具数据统一到指定目录（云盘 / NAS / 大容量盘）。本机保留可执行文件与热缓存。
+
+```bash
+spark magic store set /Users/patrick/lazycat_automount/innate/infra
+spark magic store set /Volumes/nas/infra --venv      # 另加共享 venv 根
+spark magic store set /data/infra --dry-run          # 只预览
+spark magic store status
+```
+
+| 标志 | 说明 |
+|------|------|
+| `--venv` | 导出 `UV_PROJECT_ENVIRONMENT=<root>/uv/venvs/default` |
+| `--no-rc` | 不修改 shell rc |
+| `--skip-tools` | 不调用 pnpm/npm/go，只写目录与 env |
+| `--dry-run` | 只打印动作 |
+
+**覆盖工具**：pnpm storeDir、npm cache、bun cache、uv cache/python、Go GOMODCACHE、rustup/cargo registry 软链。
+
+**刻意本地**：`GOCACHE`、`GOTMPDIR`、`~/.cargo/bin`、项目工作区。
+
+详细布局与注意事项见 [features/magic.md](../features/magic.md)。
 
 ---
 
 ## spark magic flush-dns
 
-刷新当前系统的 DNS 缓存。
-
 ```bash
 spark magic flush-dns
 ```
 
-自动检测操作系统并执行对应命令：
 - **macOS**: `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder`
 - **Windows**: `ipconfig /flushdns`
 - **Linux**: `sudo systemctl restart systemd-resolved`
@@ -34,114 +63,53 @@ spark magic flush-dns
 
 ## spark magic clean
 
-递归清理项目目录中的 `node_modules`、`.venv` 目录和 `package-lock.json` 文件。
-
 ```bash
-spark magic clean                             # 清理 node_modules、package-lock.json 和 .venv
-spark magic clean -m node                     # 只清理 node_modules 和 package-lock.json
-spark magic clean -m python                   # 只清理 .venv
+spark magic clean                             # 全部
+spark magic clean -m node                     # 仅 node
+spark magic clean -m python                   # 仅 .venv
 ```
 
-| 标志 | 简写 | 默认值 | 说明 |
-|------|------|--------|------|
-| `-m, --mode` | | | 清理模式：`node`、`python`（默认两者） |
+| 标志 | 说明 |
+|------|------|
+| `-m, --mode` | `node` / `python`（默认两者） |
 
-**行为**：
-- 扫描 `--path` 指定的目录（默认当前目录）
-- 自动跳过 `.git` 目录
-- 列出所有被清理的项（目录与文件）
+扫描 `--path`（默认 `.`），跳过 `.git`。
 
 ---
 
 ## spark magic copy-config
 
-将编译时嵌入的 Neovim 与 Ghostty 配置模板部署到目标位置。模板源码位于 `internal/templates/dotfiles/`，构建时通过 `//go:embed` 打包进二进制。
-
 ```bash
-spark magic copy-config                       # 部署到本机 ~/.config/{nvim,ghostty}
-spark magic copy-config user@192.168.1.100:~/ # 通过 SSH 部署到远端
-spark magic copy-config /mnt/usb/backup/      # 部署到自定义本地路径
+spark magic copy-config
+spark magic copy-config user@192.168.1.100:~/
+spark magic copy-config /mnt/usb/backup/
 ```
 
-**行为**：
-- 无参数时写入本机默认路径（`~/.config/nvim/`、`~/.config/ghostty/`）
-- 优先使用 `rsync` 传输，本地目标回退到 `cp`
-- 模板为参考起点，可按需修改 `internal/templates/dotfiles/` 后重新构建
+嵌入模板 → `~/.config/{nvim,ghostty}` 或远端；优先 `rsync`。
 
 ---
 
-## spark magic pip
+## spark magic pip / go / node
 
-管理 Python pip 镜像源。
+镜像源切换，子命令 `list` / `use <name>` / `current`。
 
-```bash
-spark magic pip list                          # 列出所有可用源
-spark magic pip use tsinghua                  # 切换到清华源
-spark magic pip use default                   # 恢复官方源
-spark magic pip current                       # 查看当前源
-```
+| 命令 | 配置落点 |
+|------|----------|
+| `spark magic pip` | `~/.pip/pip.conf` |
+| `spark magic go` | `go env -w GOPROXY=...` |
+| `spark magic node` | `npm config set registry` |
 
-**可用镜像源:**
+**可用源**（与 features 文档一致）：
 
-| 名称 | URL |
-|------|-----|
-| `default` | https://pypi.org/simple |
-| `tsinghua` | https://pypi.tuna.tsinghua.edu.cn/simple |
-| `aliyun` | https://mirrors.aliyun.com/pypi/simple |
-| `douban` | https://pypi.doubanio.com/simple |
-| `ustc` | https://pypi.mirrors.ustc.edu.cn/simple |
-| `tencent` | https://mirrors.cloud.tencent.com/pypi/simple |
-
-配置文件位置: `~/.pip/pip.conf`
+- pip: `default` / `tsinghua` / `aliyun` / `douban` / `ustc` / `tencent`
+- go: `default` / `aliyun` / `tsinghua` / `goproxy` / `ustc` / `nju`
+- node: `default` / `taobao` / `aliyun` / `tencent` / `huawei` / `ustc`
 
 ---
 
-## spark magic go
+## 与 store 的分工
 
-管理 Go module 代理设置。
-
-```bash
-spark magic go list                           # 列出所有可用代理
-spark magic go use goproxy                    # 切换到 goproxy.cn
-spark magic go use default                    # 恢复官方代理
-spark magic go current                        # 查看当前代理
-```
-
-**可用代理:**
-
-| 名称 | URL |
-|------|-----|
-| `default` | https://proxy.golang.org,direct |
-| `aliyun` | https://mirrors.aliyun.com/goproxy/,direct |
-| `tsinghua` | https://mirrors.tuna.tsinghua.edu.cn/goproxy/,direct |
-| `goproxy` | https://goproxy.cn,direct |
-| `ustc` | https://goproxy.ustc.edu.cn,direct |
-| `nju` | https://goproxy.njuer.org,direct |
-
-配置方式: `go env -w GOPROXY=<url>`
-
----
-
-## spark magic node
-
-管理 Node.js npm registry 设置。
-
-```bash
-spark magic node list                         # 列出所有可用 registry
-spark magic node use taobao                   # 切换到淘宝源
-spark magic node use default                  # 恢复官方源
-spark magic node current                      # 查看当前 registry
-```
-
-**可用 Registry:**
-
-| 名称 | URL |
-|------|-----|
-| `default` | https://registry.npmjs.org/ |
-| `taobao` | https://registry.npmmirror.com/ |
-| `aliyun` | https://registry.npmmirror.com/ |
-| `tencent` | https://mirrors.cloud.tencent.com/npm/ |
-| `huawei` | https://mirrors.huaweicloud.com/repository/npm/ |
-| `ustc` | https://npmreg.mirrors.ustc.edu.cn/ |
-
-配置方式: `npm config set registry <url>`
+| 问题 | 用哪个 |
+|------|--------|
+| 依赖/缓存放云盘还是本地？ | `spark magic store` |
+| 下载走哪个镜像？ | `spark magic pip\|go\|node` |

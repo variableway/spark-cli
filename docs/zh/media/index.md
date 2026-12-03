@@ -29,15 +29,8 @@ description: spark-cli 介绍片的三种画幅，可直接嵌入或下载
 
 <video src="../assets/video/spark-cli-1x1.mp4" width="480" controls preload="metadata" poster="../assets/video/spark-cli-1x1.jpg"></video>
 
-## 怎么重做这支片
+## 画幅文件
 
-工程在 [`video/project`](https://github.com/variableway/spark-cli/tree/main/video/project)，
-一条命令重出：
+成片仍可从仓库 `docs/assets/video/` 下载使用；本仓已不再保留 `video/` 制作工程（源码与脚本已移除）。
+若需重剪，请基于成片素材或另行归档的工程，不要在本仓查找 `video/project`。
 
-```bash
-cd video/project
-./.venv/bin/python tools/render.py --final --format all
-```
-
-素材是现跑的：终端录制跑的是真的 `spark --help` 和 `spark version`，
-`tools/check_crop.py` 按真实输出的行宽核对裁剪范围，防止字被卡片截断。

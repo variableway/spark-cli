@@ -41,6 +41,8 @@ spark git scan ~/workspace                    # 扫描仓库并保存到 SQLite
 spark magic pip use tsinghua                  # Python → 清华源
 spark magic go use goproxy                    # Go → goproxy.cn
 spark magic node use taobao                   # Node → 淘宝源
+spark magic store set /path/to/infra          # node/pnpm/bun/uv/go/rust 数据统一到 infra
+spark magic store status                      # 查看生效路径
 spark magic clean                             # 清理 node_modules 和 .venv
 ```
 

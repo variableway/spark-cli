@@ -30,15 +30,9 @@ exactly the commands in `Available Commands` besides `help`. Subtitles are burne
 
 <video src="../../assets/video/spark-cli-1x1.mp4" width="480" controls preload="metadata" poster="../../assets/video/spark-cli-1x1.jpg"></video>
 
-## Re-rendering it
+## Files
 
-The project lives in [`video/project`](https://github.com/variableway/spark-cli/tree/main/video/project):
+Finished videos remain under `docs/assets/video/`. The `video/` production workspace
+(scripts and sources) is no longer kept in this repo. Re-cut from the finished assets
+or a separately archived project — do not look for `video/project` here.
 
-```bash
-cd video/project
-./.venv/bin/python tools/render.py --final --format all
-```
-
-The footage is recorded from live commands — the terminal capture runs the real
-`spark --help` and `spark version`, and `tools/check_crop.py` checks every crop against
-the real output width so no line gets cut off at the card edge.

@@ -34,8 +34,8 @@ Other sizes: [9:16 for social](/media/) · [1:1 for the site hero](/media/)
 main.go → cmd.Execute()
 ├── cmd/                    Cobra command definitions
 │   ├── git/                Git repo management commands
-│   ├── repo/               Registry-file repo management (scan/clone/list)
-│   ├── magic/              System utilities (DNS, mirrors, clean, copy-config)
+│   ├── hub/                Registry-file multi-repo management
+│   ├── magic/              System utilities (DNS, mirrors, clean, store, copy-config)
 │   ├── script/             Script management commands
 │   ├── docs/               Documentation scaffolding commands
 │   ├── version.go          spark version
@@ -146,6 +146,7 @@ go test ./internal/git/... -v -run TestFunctionName
 |---------|-------------|
 | `spark magic flush-dns` | Flush DNS cache (macOS/Windows/Linux) |
 | `spark magic clean [-m node\|python]` | Clean node_modules and .venv directories |
+| `spark magic store set <root>` | Unify node/pnpm/bun/uv/go/rust data under one root |
 
 #### Mirror Switching (list / use / current)
 

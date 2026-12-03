@@ -144,6 +144,70 @@ spark magic node current
 
 ---
 
+## spark magic store
+
+统一管理 toolchain 数据目录（node / pnpm / bun / uv / go / rust）。子命令：`set`、`status`、`env`、`unset`。
+
+### spark magic store set
+
+在 `<root>` 下创建布局并应用全部工具配置。
+
+```
+spark magic store set <root>
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+|------|------|------|------|
+| `root` | string | 是 | 统一根目录（如 NAS 挂载点下的 `infra`） |
+
+| 标志 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `--venv` | bool | false | 额外导出 `UV_PROJECT_ENVIRONMENT=<root>/uv/venvs/default` |
+| `--no-rc` | bool | false | 不修改 shell rc |
+| `--skip-tools` | bool | false | 跳过 pnpm/npm/go 调用 |
+| `--dry-run` | bool | false | 只打印动作 |
+
+**行为**：
+
+1. `mkdir` 布局：`pnpm/` `npm/` `bun/` `uv/{cache,python,venvs}` `golang/pkg/mod` `golang/bin` `rust/cargo/registry` `rustup/toolchains`
+2. 写入 `~/.config/spark/toolchain.env` 与 `<root>/env.sh`
+3. `pnpm config set store-dir <root>/pnpm --global`
+4. `npm config set cache <root>/npm`
+5. `go env -w GOMODCACHE=<root>/golang/pkg/mod`
+6. 软链 `~/.cargo/registry`、`~/.rustup/toolchains`（已是真实目录则拒绝覆盖）
+7. 在 `~/.zshrc` / `~/.bashrc` 追加 source 块（幂等）
+8. 将 `toolchain_root` 写入 `~/.spark.yaml`
+
+**不设置**：`GOCACHE`、`GOTMPDIR`、`CARGO_HOME`（保持本地热路径与 `~/.cargo/bin`）。
+
+### spark magic store status
+
+```
+spark magic store status
+```
+
+无标志，无参数。输出期望路径 vs 当前 env / go / pnpm / npm / 软链状态。
+
+### spark magic store env
+
+```
+spark magic store env
+```
+
+| 标志 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| `--venv` | bool | false | 包含 `UV_PROJECT_ENVIRONMENT` 行 |
+
+### spark magic store unset
+
+```
+spark magic store unset
+```
+
+移除 shell rc 中的 spark 标记块。**不会**自动还原 pnpm/npm/go 的已写配置。
+
+---
+
 ## spark magic clean
 
 递归清理项目目录中的 `node_modules`、`.venv` 目录和 `package-lock.json` 文件。

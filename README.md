@@ -35,8 +35,8 @@ Other sizes: [9:16 for social](docs/en/media/index.md) · [1:1 for the site hero
 main.go → cmd.Execute()
 ├── cmd/                    Cobra command definitions
 │   ├── git/                Git repo management
-│   ├── repo/               Registry-file driven multi-repo management
-│   ├── magic/              System utilities (DNS, mirrors, clean, dotfiles)
+│   ├── hub/                Registry-file driven multi-repo management
+│   ├── magic/              System utilities (DNS, mirrors, clean, store, dotfiles)
 │   ├── script/             Script management
 │   ├── docs/               Documentation scaffolding
 │   ├── version.go          spark version
@@ -66,6 +66,13 @@ spark magic flush-dns
 That's it — one command, works on macOS / Windows / Linux.
 Next-easiest things to try: `spark version`, `spark script list`, `spark git url`.
 
+Point large toolchain caches (pnpm / npm / bun / uv / go / rust) at one root (e.g. NAS):
+
+```bash
+spark magic store set /path/to/infra
+spark magic store status
+```
+
 ## Build
 
 ```bash
@@ -89,8 +96,8 @@ task build:windows  # Cross-compile spark_windows.exe
 Verify the installed binary is the one you just built:
 
 ```bash
-spark version       # -> spark v0.3.2 / commit 89ad8e8 / build date ...
-spark --version     # -> spark version v0.3.2
+spark version       # -> spark v0.4.0 / commit <hash> / build date ...
+spark --version     # -> spark version v0.4.0
 ```
 
 Run a single test:
@@ -110,12 +117,10 @@ see [docs/zh/usage/how-to-build.md](docs/zh/usage/how-to-build.md)。
 
 ## Test Report
 
-`go test ./...` — all packages pass:
-
-![spark-cli test report](docs/assets/test-report.png)
-
-```
-PASS  (32 packages, 18 with tests, 14 without tests, 0 failed)
+```bash
+make test           # go test ./...
+make test-bdd       # Ginkgo BDD suites
+make test-report    # HTML report under reports/
 ```
 
 
@@ -153,6 +158,8 @@ PASS  (32 packages, 18 with tests, 14 without tests, 0 failed)
 |---------|-------------|
 | `spark magic flush-dns` | Flush DNS cache (macOS/Windows/Linux) |
 | `spark magic clean [-m node\|python]` | Clean `node_modules` and `.venv` |
+| `spark magic store set <root>` | Unify pnpm/npm/bun/uv/go/rust data dirs under one root |
+| `spark magic store status` | Show effective toolchain paths |
 | `spark magic copy-config [<target>]` | Deploy bundled nvim + ghostty templates |
 | `spark magic pip/go/node {list,use,current}` | Switch pip / Go / npm mirrors |
 
@@ -212,6 +219,7 @@ git:
   email: your@email.com
   scanner:
     db: ~/.innate/feeds.db
+toolchain_root: /path/to/infra   # spark magic store set <root>
 ```
 
 ## Related Projects

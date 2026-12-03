@@ -1,6 +1,6 @@
 # spark magic — System Utilities
 
-System-level utilities: DNS flush, directory cleaning, dotfile deploy, mirror switching.
+System-level utilities: DNS flush, directory cleaning, dotfile deploy, mirror switching, and **unified toolchain data root (`store`)**.
 
 ## Quick Reference
 
@@ -9,11 +9,42 @@ spark magic flush-dns                         # Flush the DNS cache
 spark magic clean [-m node|python]            # Clean node_modules, package-lock.json and .venv
 spark magic copy-config [<user@host:path>]    # Deploy built-in nvim + ghostty templates
 
+# Unify node/pnpm/bun/uv/go/rust data under one root (e.g. NAS)
+spark magic store set <root>
+spark magic store status
+spark magic store env
+spark magic store unset
+
 # Mirror switching (pip / go / node share the same subcommands)
 spark magic <pip|go|node> list                # List available mirrors
 spark magic <pip|go|node> use <name>          # Switch mirror
 spark magic <pip|go|node> current             # Show the current configuration
 ```
+
+---
+
+## spark magic store
+
+Point large, rebuildable toolchain data at one directory (cloud/NAS mount).
+
+```bash
+spark magic store set /path/to/infra
+spark magic store set /path/to/infra --venv    # also UV_PROJECT_ENVIRONMENT
+spark magic store status
+```
+
+| Flag | Description |
+|------|-------------|
+| `--venv` | Also export `UV_PROJECT_ENVIRONMENT=<root>/uv/venvs/default` |
+| `--no-rc` | Do not modify shell rc |
+| `--skip-tools` | Only write dirs + env; skip pnpm/npm/go |
+| `--dry-run` | Print actions only |
+
+**Covers**: pnpm storeDir, npm cache, bun cache, uv cache/python, Go GOMODCACHE, rustup/cargo registry links.
+
+**Left local on purpose**: `GOCACHE`, `GOTMPDIR`, `~/.cargo/bin`, project workspaces.
+
+See [features/magic.md](../features/magic.md) for the full layout.
 
 ---
 

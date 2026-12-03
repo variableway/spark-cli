@@ -144,6 +144,55 @@ No flags, no arguments.
 
 ---
 
+## spark magic store
+
+Unify toolchain data directories under one root (node / pnpm / bun / uv / go / rust). Subcommands: `set`, `status`, `env`, `unset`.
+
+### spark magic store set
+
+```
+spark magic store set <root>
+```
+
+| Arg | Type | Required | Description |
+|-----|------|----------|-------------|
+| `root` | string | Yes | Unified root (e.g. NAS `infra` directory) |
+
+| Flag | Type | Default | Description |
+|------|------|---------|-------------|
+| `--venv` | bool | false | Also export `UV_PROJECT_ENVIRONMENT=<root>/uv/venvs/default` |
+| `--no-rc` | bool | false | Do not modify shell rc |
+| `--skip-tools` | bool | false | Skip pnpm/npm/go invocations |
+| `--dry-run` | bool | false | Print actions only |
+
+### spark magic store status
+
+```
+spark magic store status
+```
+
+No flags, no arguments.
+
+### spark magic store env
+
+```
+spark magic store env
+```
+
+| Flag | Type | Default | Description |
+|------|------|---------|-------------|
+| `--venv` | bool | false | Include `UV_PROJECT_ENVIRONMENT` line |
+
+### spark magic store unset
+
+```
+spark magic store unset
+```
+
+Removes the spark marker block from shell rc. Does not reset pnpm/npm/go configs.
+
+---
+
 ## spark magic clean
 
 Recursively clean `node_modules` and `.venv` directories plus `package-lock.json` files under a project directory.

@@ -2,9 +2,37 @@
 
 ## Overview
 
-`spark magic` provides day-to-day system utilities: DNS cache flushing and package-manager mirror switching.
+`spark magic` provides day-to-day system utilities: DNS cache flushing, package-manager mirror switching, directory cleaning, and **unified toolchain data directories (`store`)**.
 
 ## Core Capabilities
+
+### Unified toolchain root (`store`)
+
+Point large, rebuildable tool data at one root (e.g. a NAS/cloud mount). Binaries stay on local disk.
+
+```bash
+spark magic store set /path/to/infra
+spark magic store status
+spark magic store env
+spark magic store unset
+```
+
+| Subpath under root | Tool | How it is applied |
+|--------------------|------|-------------------|
+| `pnpm/` | pnpm global store | `pnpm config set store-dir --global` |
+| `npm/` | npm cache | `npm config set cache` |
+| `bun/` | bun install cache | `BUN_INSTALL_CACHE_DIR` |
+| `uv/cache/` | uv package cache | `UV_CACHE_DIR` |
+| `uv/python/` | uv-managed CPython | `UV_PYTHON_INSTALL_DIR` |
+| `uv/venvs/` | optional shared venv root | `UV_PROJECT_ENVIRONMENT` (`--venv`) |
+| `golang/pkg/mod/` | Go module cache | `go env -w GOMODCACHE=...` |
+| `rust/cargo/registry/` | Cargo registry data | symlink `~/.cargo/registry` |
+| `rustup/toolchains/` | rustup toolchains | symlink `~/.rustup/toolchains` |
+| `env.sh` | managed shell exports | sourced from shell rc |
+
+**Kept local**: `GOCACHE`, `GOTMPDIR`, `~/.cargo/bin`, project sources / `node_modules` / `.next`.
+
+**Do not** set `pnpm_config_store_dir` in the environment — env overrides config and splits stores. SMB has no hardlinks, so pnpm on a network store falls back to copy (slower installs are expected).
 
 ### DNS Flush
 
